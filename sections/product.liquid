@@ -1,0 +1,176 @@
+<link href="{{ 'swiper-bundle.min.css' | asset_url }}" rel="stylesheet">
+
+<style>
+  .swiper-slide--hidden {
+    display: none !important;
+  }
+
+  .product-form {
+    margin-top: 20px;
+  }
+</style>
+
+<div class="product-gallery-wrapper">
+  <div class="swiper-container">
+    <div class="swiper-wrapper">
+      {% for media in product.media %}
+        {% assign img = media.preview_image | default: media.image %}
+        <div class="swiper-slide"
+             data-color="{{ img.alt | default: '' | downcase }}">
+          {% render 'image', image: img, class: 'product__media-image' %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.enable_navigation %}
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    {% endif %}
+
+    {% if section.settings.enable_pagination %}
+      <div class="swiper-pagination"></div>
+    {% endif %}
+  </div>
+
+  {% form 'product', product %}
+    <div class="product-form">
+      <select id="variant-select" name="id">
+        {% for variant in product.variants %}
+          <option value="{{ variant.id }}"
+                  data-color="{{ variant.option1 | downcase }}"
+                  {% if variant == current_variant %}selected{% endif %}>
+            {{ variant.title }} - {{ variant.price | money }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endform %}
+</div>
+
+<script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer></script>
+<script defer>
+  document.addEventListener('DOMContentLoaded', function () {
+    let swiper;
+
+    const swiperContainer = document.querySelector('.swiper-container');
+    const swiperWrapper = swiperContainer.querySelector('.swiper-wrapper');
+    const select = document.getElementById('variant-select');
+
+    const originalSlides = Array.from(swiperWrapper.children).map(slide => {
+      return {
+        html: slide.outerHTML,
+        color: (slide.dataset.color || '').toLowerCase()
+      };
+    });
+
+    function initSwiper() {
+      return new Swiper('.swiper-container', {
+        slidesPerView: {{ section.settings.slides_mobile | default: 1 }},
+        spaceBetween: {{ section.settings.slide_spacing | default: 10 }},
+        autoHeight: true,
+        {% if section.settings.enable_navigation %}
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+        {% endif %}
+        {% if section.settings.enable_pagination %}
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true,
+        },
+        {% endif %}
+        breakpoints: {
+          768: {
+            slidesPerView: {{ section.settings.slides_tablet | default: 1 }},
+          },
+          1024: {
+            slidesPerView: {{ section.settings.slides_desktop | default: 1 }},
+          }
+        }
+      });
+    }
+
+    function filterSlides() {
+      const selectedColor = (select.options[select.selectedIndex].dataset.color || '').toLowerCase();
+      let filtered = originalSlides.filter(s => s.color === selectedColor);
+      if (filtered.length === 0) filtered = originalSlides;
+
+      swiperWrapper.innerHTML = filtered.map(s => s.html).join('');
+
+      if (swiper) swiper.destroy(true, true);
+      swiper = initSwiper();
+
+      swiper.on('imagesReady', () => {
+        swiper.updateAutoHeight();
+      });
+
+      swiper.update();
+      swiper.updateAutoHeight();
+      swiper.slideTo(0);
+    }
+
+    if (select) {
+      select.addEventListener('change', filterSlides);
+      setTimeout(filterSlides, 100);
+    }
+
+    swiper = initSwiper();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Page Swiper",
+  "settings": [
+    {
+      "type": "range",
+      "id": "slides_desktop",
+      "label": "Слайди на ПК",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "slides_tablet",
+      "label": "Слайди на планшеті",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "slides_mobile",
+      "label": "Слайди на мобільному",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "slide_spacing",
+      "label": "Відступ між слайдами (px)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_navigation",
+      "label": "Увімкнути стрілки навігації",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_pagination",
+      "label": "Увімкнути пагінацію",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

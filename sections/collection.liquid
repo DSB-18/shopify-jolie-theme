@@ -1,0 +1,104 @@
+{% comment %}
+  This section is used in the collection template to render collection page
+  listing all products within a collection.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+{% comment %} <h1>{{ collection.title }}</h1> {% endcomment %}
+
+{% assign collection = collections[section.settings.selected_collection] %}
+
+<div class="collection-products">
+  {% if collection %}
+    {% paginate collection.products by 20 %}
+      {% for product in collection.products %}
+        <div class="collection-product">
+          {% if product.featured_image %}
+            {% render 'image',
+              class: 'collection-product__image',
+              image: product.featured_image,
+              url: product.url,
+              width: 400,
+              height: 400,
+              crop: 'center'
+            %}
+          {% endif %}
+          <div class="collection-product__content">
+            <p>{{ product.title | escape | link_to: product.url }}</p>
+            <p>{{ product.price | money }}</p>
+          </div>
+        </div>
+      {% endfor %}
+
+      {{ paginate | default_pagination }}
+    {% endpaginate %}
+  {% else %}
+    <p>Коллекция не выбрана или пуста</p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .collection-products {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (min-width: 480px) {
+    .collection-products {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      max-width: 100vw;
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .collection-products {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      max-width: 360px;
+      gap: 25px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .collection-products {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      max-width: 240px;
+      gap: 30px;
+    }
+  }
+
+  .collection-product {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .collection-product__image {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+{% endstylesheet %}
+
+
+{% schema %}
+{
+  "name": "Collection Section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "selected_collection",
+      "label": "Select collection"
+    }
+  ]
+}
+{% endschema %}
