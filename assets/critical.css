@@ -47,6 +47,7 @@ dialog {
 p {
   line-height: 1.5;
 }
+
 p,
 h1,
 h2,
@@ -71,14 +72,11 @@ p:empty {
   margin-block-end: 0;
 }
 
-/** Theme styles below */
 body {
   font-family: var(--font-primary--family);
   background-color: var(--color-background);
   color: var(--color-foreground);
 }
-
-/** Section layout utilities */
 
 .shopify-section {
   --content-width: min(
@@ -145,4 +143,24 @@ body {
   margin-top: 20px;
   position: relative;
   z-index: 10;
+}
+
+.swiper-slide--hidden {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .swiper-button-prev,
+  .swiper-button-next {
+    width: 40px;
+    height: 40px;
+  }
+
+  .product-form {
+    margin-top: 10px;
+  }
+
+  .product-info {
+    margin-top: 10px;
+  }
 }
